@@ -9,7 +9,11 @@ import {
 } from "./types";
 import type { DayField } from "./store";
 import { formatHundredths } from "./calculations/fixed-point";
-import { parseTime } from "./calculations/time";
+import {
+  formatTimeInput,
+  normalizeTimeInput,
+  parseTime,
+} from "./calculations/time";
 import { weekdayText } from "./calculations/work-calendar";
 import "./styles.css";
 
@@ -313,7 +317,19 @@ export function createMonthlyView(
       if (!field || !row?.dataset.date) {
         return;
       }
-      handlers.onDayChange(row.dataset.date, field, target.value);
+
+      let value = target.value;
+      if (
+        target instanceof HTMLInputElement &&
+        target.dataset.timeInput === "true"
+      ) {
+        value = formatTimeInput(value);
+        if (value !== target.value) {
+          target.value = value;
+        }
+      }
+
+      handlers.onDayChange(row.dataset.date, field, value);
       if (target instanceof HTMLTextAreaElement) {
         autoResize(target);
       }
@@ -325,7 +341,14 @@ export function createMonthlyView(
     "focusin",
     (event) => {
       const target = event.target;
-      if (!(target instanceof HTMLInputElement) || target.type !== "time") {
+      if (
+        !(target instanceof HTMLInputElement) ||
+        target.dataset.timeInput !== "true"
+      ) {
+        return;
+      }
+      if (target.dataset.skipPrefill === "true") {
+        delete target.dataset.skipPrefill;
         return;
       }
       const field = target.dataset.field;
@@ -358,7 +381,7 @@ export function createMonthlyView(
         return;
       }
       const wrapper = button.closest(".mr-time");
-      const input = wrapper?.querySelector<HTMLInputElement>("input[type=time]");
+      const input = wrapper?.querySelector<HTMLInputElement>("input.mr-time-input");
       const row = button.closest("tr[data-date]") as HTMLTableRowElement | null;
       const field = input?.dataset.field as DayField | undefined;
       if (!input || !field || !row?.dataset.date) {
@@ -366,6 +389,8 @@ export function createMonthlyView(
       }
       input.value = "";
       handlers.onDayChange(row.dataset.date, field, "");
+      // 清空后保持空白，避免 focusin 又自动预填 09:00/17:00。
+      input.dataset.skipPrefill = "true";
       input.focus();
     },
     { signal },
@@ -382,14 +407,21 @@ export function createMonthlyView(
       if (field !== "location" && field !== "startTime" && field !== "endTime") {
         return;
       }
-      const trimmed = target.value.trim();
-      if (trimmed === target.value) {
-        return;
+
+      let value = target.value;
+      if (field === "startTime" || field === "endTime") {
+        value = normalizeTimeInput(value);
+      } else {
+        value = value.trim();
+        if (value === target.value) {
+          return;
+        }
       }
-      target.value = trimmed;
+
+      target.value = value;
       const row = target.closest("tr[data-date]") as HTMLTableRowElement | null;
       if (row?.dataset.date) {
-        handlers.onDayChange(row.dataset.date, field, trimmed);
+        handlers.onDayChange(row.dataset.date, field, value);
       }
     },
     { signal },
@@ -496,10 +528,19 @@ export function createMonthlyView(
     value: string,
   ): HTMLInputElement {
     const input = element("input", "mr-time-input");
-    input.type = "time";
-    input.step = "60";
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.maxLength = 5;
+    input.placeholder = "HH:mm";
     input.dataset.field = field;
     input.dataset.date = date;
+    input.dataset.timeInput = "true";
+    input.setAttribute(
+      "aria-label",
+      field === "startTime" ? "上班时间" : "下班时间",
+    );
     input.value = timeInputValue(value);
     return input;
   }

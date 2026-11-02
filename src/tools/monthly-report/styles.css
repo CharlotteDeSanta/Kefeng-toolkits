@@ -328,12 +328,9 @@ body[data-active-tool="monthly-report"] .content__body {
   background: transparent;
   color: inherit;
   font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   outline: none;
-}
-
-.mr-time-input::-webkit-calendar-picker-indicator {
-  cursor: pointer;
-  opacity: 0.55;
 }
 
 .mr-clear-time {

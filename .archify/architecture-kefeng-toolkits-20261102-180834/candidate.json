@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "KeFeng Toolkits 系统架构",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-kefeng-toolkits-20261102-180834/kefeng-toolkits.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/CharlotteDeSanta/Kefeng-toolkits.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "f035398e0c7904e00fa1c954b4c41edbeccdcee9"
+    }
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "工程师 / 财务",
+      "sublabel": "桌面端使用者",
+      "icon": "person",
+      "pos": [40, 300],
+      "size": [150, 60]
+    },
+    {
+      "id": "app_shell",
+      "type": "frontend",
+      "label": "应用外壳",
+      "sublabel": "标题栏 · 侧边栏 · 内容区",
+      "icon": "frontend",
+      "pos": [260, 300],
+      "size": [200, 64],
+      "sources": [
+        { "path": "index.html", "line": 12 },
+        { "path": "src/main.ts", "line": 89 }
+      ]
+    },
+    {
+      "id": "tool_registry",
+      "type": "frontend",
+      "label": "工具注册表",
+      "sublabel": "月报 / 报销 / 设置",
+      "icon": "frontend",
+      "pos": [530, 300],
+      "size": [170, 60],
+      "sources": [
+        { "path": "src/tools.ts", "line": 23 }
+      ]
+    },
+    {
+      "id": "monthly_report",
+      "type": "frontend",
+      "label": "月报统计",
+      "sublabel": "工时 · 加班 · 出勤 · XLSX",
+      "icon": "calendar",
+      "pos": [760, 130],
+      "size": [200, 64],
+      "sources": [
+        { "path": "src/tools/monthly-report/controller.ts", "line": 22 },
+        { "path": "src/tools/monthly-report/store.ts", "line": 111 }
+      ]
+    },
+    {
+      "id": "reimbursement",
+      "type": "frontend",
+      "label": "报销单与发票",
+      "sublabel": "四类单据 · 签批 · PDF",
+      "icon": "briefcase",
+      "pos": [750, 430],
+      "size": [220, 68],
+      "sources": [
+        { "path": "src/tools/reimbursement/controller.ts", "line": 88 },
+        { "path": "src/tools/reimbursement/forms/approvals.ts", "line": 13 }
+      ]
+    },
+    {
+      "id": "sidebar_status",
+      "type": "frontend",
+      "label": "侧边栏状态",
+      "sublabel": "北京时间 · 本月工时",
+      "icon": "clock",
+      "pos": [265, 440],
+      "size": [190, 60],
+      "sources": [
+        { "path": "src/sidebar-status.ts", "line": 93 }
+      ]
+    },
+    {
+      "id": "local_storage",
+      "type": "database",
+      "label": "localStorage",
+      "sublabel": "草稿 · 配置 · 缓存 · 签名",
+      "icon": "database",
+      "pos": [750, 290],
+      "size": [220, 64],
+      "sources": [
+        { "path": "src/tools/monthly-report/services/storage.ts", "line": 106 },
+        { "path": "src/tools/reimbursement/services/storage.ts", "line": 54 }
+      ]
+    },
+    {
+      "id": "holiday_service",
+      "type": "frontend",
+      "label": "节假日服务",
+      "sublabel": "内置 → 网络 → 缓存",
+      "icon": "calendar",
+      "pos": [1050, 150],
+      "size": [180, 60],
+      "sources": [
+        { "path": "src/tools/monthly-report/services/holiday-service.ts", "line": 109 },
+        { "path": "src/tools/monthly-report/services/holiday-service.ts", "line": 12 }
+      ]
+    },
+    {
+      "id": "xlsx_export",
+      "type": "frontend",
+      "label": "XLSX 导出",
+      "sublabel": "ExcelJS · ReportLine",
+      "icon": "frontend",
+      "pos": [1040, 300],
+      "size": [180, 60],
+      "sources": [
+        { "path": "src/tools/monthly-report/services/xlsx-export.ts", "line": 155 },
+        { "path": "src/tools/monthly-report/services/save-file.ts", "line": 38 }
+      ]
+    },
+    {
+      "id": "pdf_pipeline",
+      "type": "frontend",
+      "label": "PDF 合成",
+      "sublabel": "pdf-lib · 字体子集 · N-up",
+      "icon": "frontend",
+      "pos": [1040, 430],
+      "size": [220, 64],
+      "sources": [
+        { "path": "src/tools/reimbursement/services/pdf.ts", "line": 38 },
+        { "path": "src/tools/reimbursement/services/fonts.ts", "line": 81 },
+        { "path": "src/tools/reimbursement/services/nup.ts", "line": 89 }
+      ]
+    },
+    {
+      "id": "pdf_templates",
+      "type": "database",
+      "label": "PDF 模板",
+      "sublabel": "4 模板 + fields.json",
+      "icon": "database",
+      "pos": [1333, 520],
+      "size": [220, 64],
+      "sources": [
+        { "path": "src/tools/reimbursement/services/templates.ts", "line": 27 },
+        { "path": "src/tools/reimbursement/assets/templates/fields.json", "line": 1 }
+      ]
+    },
+    {
+      "id": "tauri_bridge",
+      "type": "backend",
+      "label": "Tauri 命令桥",
+      "sublabel": "IPC · dialog · opener · HTTP",
+      "icon": "backend",
+      "pos": [1313, 300],
+      "size": [210, 68],
+      "sources": [
+        { "path": "src-tauri/src/lib.rs", "line": 139 },
+        { "path": "src-tauri/capabilities/default.json", "line": 6 }
+      ]
+    },
+    {
+      "id": "filesystem",
+      "type": "external",
+      "label": "用户文件系统",
+      "sublabel": "XLSX / PDF / 发票",
+      "icon": "external",
+      "pos": [1560, 300],
+      "size": [190, 64],
+      "sources": [
+        { "path": "src-tauri/src/lib.rs", "line": 16 },
+        { "path": "src-tauri/src/lib.rs", "line": 30 },
+        { "path": "src-tauri/src/lib.rs", "line": 81 }
+      ]
+    },
+    {
+      "id": "system_fonts",
+      "type": "external",
+      "label": "Windows 字体",
+      "sublabel": "宋体 · 微软雅黑",
+      "icon": "external",
+      "pos": [1560, 440],
+      "size": [190, 60],
+      "sources": [
+        { "path": "src-tauri/src/lib.rs", "line": 126 }
+      ]
+    },
+    {
+      "id": "holiday_api",
+      "type": "cloud",
+      "label": "timor.tech",
+      "sublabel": "节假日 JSON API",
+      "icon": "cloud",
+      "pos": [1313, 80],
+      "size": [190, 60],
+      "sources": [
+        { "path": "src/tools/monthly-report/services/holiday-service.ts", "line": 12 },
+        { "path": "src-tauri/capabilities/default.json", "line": 17 }
+      ]
+    }
+  ],
+  "connections": [
+    { "id": "user-shell", "from": "user", "to": "app_shell", "label": "打开工具", "variant": "emphasis" },
+    { "id": "shell-registry", "from": "app_shell", "to": "tool_registry", "label": "选择工具" },
+    { "id": "shell-sidebar", "from": "app_shell", "to": "sidebar_status", "label": "状态区" },
+    { "id": "registry-monthly", "from": "tool_registry", "to": "monthly_report", "label": "月报" },
+    { "id": "registry-reimbursement", "from": "tool_registry", "to": "reimbursement", "label": "报销" },
+    { "id": "monthly-storage", "from": "monthly_report", "to": "local_storage", "label": "草稿/配置", "route": "straight" },
+    { "id": "reimbursement-storage", "from": "reimbursement", "to": "local_storage", "label": "签名", "route": "straight" },
+    { "id": "monthly-holiday", "from": "monthly_report", "to": "holiday_service", "label": "节假日" },
+    { "id": "holiday-api", "from": "holiday_service", "to": "holiday_api", "label": "HTTPS JSON", "variant": "dashed" },
+    { "id": "monthly-xlsx", "from": "monthly_report", "to": "xlsx_export", "label": "报表行" },
+    { "id": "xlsx-bridge", "from": "xlsx_export", "to": "tauri_bridge", "label": "保存 XLSX" },
+    { "id": "reimbursement-pdf", "from": "reimbursement", "to": "pdf_pipeline", "label": "构建 PDF" },
+    { "id": "pdf-templates", "from": "pdf_pipeline", "to": "pdf_templates", "label": "模板" },
+    { "id": "pdf-bridge", "from": "pdf_pipeline", "to": "tauri_bridge", "label": "字体" },
+    { "id": "bridge-files", "from": "tauri_bridge", "to": "filesystem", "label": "I/O" },
+    { "id": "bridge-fonts", "from": "tauri_bridge", "to": "system_fonts", "label": "TTC" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "运行时",
+      "items": [
+        "WebView2 渲染原生 DOM 界面，Rust 侧通过 Tauri IPC 提供文件、字体与 HTTP 能力",
+        "应用外壳常驻，工具由注册表按需挂载/销毁"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "数据与产物",
+      "items": [
+        "localStorage 保存月报草稿、报销草稿、节假日缓存与电子签名",
+        "XLSX/PDF 写入用户选择路径；发票仅保留当前会话",
+        "PDF 模板与字段几何随应用打包，运行时不需要 Excel"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "外部依赖",
+      "items": [
+        "timor.tech 提供法定节假日，失败时回退内置/缓存",
+        "中文字体从 Windows 宋体/微软雅黑子集嵌入"
+      ]
+    }
+  ]
+}

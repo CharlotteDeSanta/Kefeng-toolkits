@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "ca68b1a0-4356-4d30-9e15-91bcc814712b",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\DevAndTools\\TauriProjects\\Kefeng-toolkits\\.archify\\architecture-kefeng-toolkits-20261102-180834\\candidate.json",
+  "output": "C:\\DevAndTools\\TauriProjects\\Kefeng-toolkits\\.archify\\architecture-kefeng-toolkits-20261102-180834\\kefeng-toolkits.html",
+  "specification": {
+    "sha256": "584ae892b20e147bf796a7b4b1786cae005052d43a4a1b6ca62468dad9130adb",
+    "bytes": 8676
+  },
+  "artifact": {
+    "sha256": "bfc0a81c8d147283be8d92f0a3222c508befc0e2a2ccf62f902f290ca441d0a8",
+    "bytes": 782682
+  }
+}

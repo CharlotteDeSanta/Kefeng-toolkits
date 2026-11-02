@@ -5,7 +5,12 @@ import {
   formatHundredths,
   minutesToHundredths,
 } from "./fixed-point";
-import { parseTime, workMinutes } from "./time";
+import {
+  formatTimeInput,
+  normalizeTimeInput,
+  parseTime,
+  workMinutes,
+} from "./time";
 import {
   createYearOptions,
   daysInMonth,
@@ -101,6 +106,19 @@ describe("time parsing", () => {
     expect(workMinutes("09:00", "09:00")).toBe(0);
     expect(workMinutes("", "17:00")).toBeNull();
     expect(workMinutes("9:5", "17:00")).toBeNull();
+  });
+
+  it("formats and normalizes the custom 24-hour text input", () => {
+    expect(formatTimeInput("0905")).toBe("09:05");
+    expect(formatTimeInput("9:05")).toBe("9:05");
+    expect(formatTimeInput("09:05extra")).toBe("09:05");
+    expect(formatTimeInput("09::05")).toBe("09:05");
+
+    expect(normalizeTimeInput("9:5")).toBe("09:05");
+    expect(normalizeTimeInput("0905")).toBe("09:05");
+    expect(normalizeTimeInput(" 23:59 ")).toBe("23:59");
+    expect(normalizeTimeInput("24:00")).toBe("24:00");
+    expect(normalizeTimeInput("")).toBe("");
   });
 });
 
