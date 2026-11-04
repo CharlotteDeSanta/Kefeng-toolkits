@@ -4,8 +4,7 @@ import type {
   PDFPage,
 } from "pdf-lib";
 import type { InvoiceItem, NupCount } from "../types";
-
-type PdfLibModule = typeof import("pdf-lib");
+import { loadInvoicePdf, type PdfLibModule } from "./pdf-load";
 
 export const INVOICE_MARGIN = 18;
 export const INVOICE_GUTTER = 10;
@@ -96,9 +95,8 @@ export async function appendInvoicesToPdf(
     return;
   }
 
-  const { PDFDocument: PdfDocumentClass, degrees, PageSizes } = await import(
-    "pdf-lib"
-  );
+  const pdfLib = await import("pdf-lib");
+  const { degrees, PageSizes } = pdfLib;
   const [a4Width, a4Height] = PageSizes.A4;
 
   // Keep source documents alive until the caller saves the output.
@@ -110,9 +108,7 @@ export async function appendInvoicesToPdf(
     onProgress?.(`正在处理发票：${invoice.name}`);
     let source: PDFDocument;
     try {
-      source = await PdfDocumentClass.load(invoice.bytes, {
-        updateMetadata: false,
-      });
+      source = await loadInvoicePdf(invoice.bytes, pdfLib);
     } catch (error) {
       throw new Error(
         `无法处理发票 ${invoice.name}：${
