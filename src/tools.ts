@@ -1,5 +1,8 @@
+import { dailyReportTool } from "./tools/daily-report";
 import { monthlyReportTool } from "./tools/monthly-report";
 import { reimbursementTool } from "./tools/reimbursement";
+import { settingsTool } from "./tools/settings";
+import { weeklyReportTool } from "./tools/weekly-report";
 
 export interface ToolHandle {
   dispose(): void;
@@ -22,21 +25,8 @@ export const DEFAULT_TOOL_ID = "monthly-report";
 
 export const tools: Tool[] = [
   monthlyReportTool,
+  dailyReportTool,
+  weeklyReportTool,
   reimbursementTool,
-  {
-    id: "settings",
-    name: "设置",
-    description: "调整应用外观与通用偏好。",
-    icon: `
-      <path d="M4 6h9" />
-      <path d="M17 6h3" />
-      <path d="M4 12h3" />
-      <path d="M11 12h9" />
-      <path d="M4 18h7" />
-      <path d="M15 18h5" />
-      <circle cx="15" cy="6" r="2" />
-      <circle cx="9" cy="12" r="2" />
-      <circle cx="13" cy="18" r="2" />
-    `,
-  },
+  settingsTool,
 ];

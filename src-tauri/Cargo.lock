@@ -2031,7 +2031,7 @@ dependencies = [
 
 [[package]]
 name = "kefeng-toolkits"
-version = "1.1.2"
+version = "1.1.4"
 dependencies = [
  "percent-encoding",
  "serde",

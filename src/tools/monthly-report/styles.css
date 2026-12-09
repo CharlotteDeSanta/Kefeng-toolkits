@@ -10,12 +10,13 @@ body[data-active-tool="monthly-report"] .content__body {
   overflow: hidden;
 }
 
-.monthly-report {
-  --mr-critical: #c42b1c;
-  --mr-normal: #a16207;
-  --mr-rest-bg: #fee2e2;
-  --mr-invalid: #c42b1c;
-  --mr-success: #15803d;
+.monthly-report,
+.report-page {
+  --mr-critical: light-dark(#c42b1c, #f87171);
+  --mr-normal: light-dark(#a16207, #fbbf24);
+  --mr-rest-bg: light-dark(#fee2e2, #3a1f1f);
+  --mr-invalid: light-dark(#c42b1c, #f87171);
+  --mr-success: light-dark(#15803d, #4ade80);
 
   display: flex;
   flex: 1;
@@ -24,16 +25,6 @@ body[data-active-tool="monthly-report"] .content__body {
   min-width: 0;
   min-height: 0;
   width: 100%;
-}
-
-@media (prefers-color-scheme: dark) {
-  .monthly-report {
-    --mr-critical: #f87171;
-    --mr-normal: #fbbf24;
-    --mr-rest-bg: #3a1f1f;
-    --mr-invalid: #f87171;
-    --mr-success: #4ade80;
-  }
 }
 
 /* ---------- 工具栏 ---------- */
@@ -120,7 +111,7 @@ body[data-active-tool="monthly-report"] .content__body {
 .mr-button--primary {
   border-color: transparent;
   background: var(--accent);
-  color: #ffffff;
+  color: light-dark(#ffffff, #0b1220);
 }
 
 .mr-button--primary:hover:not(:disabled) {
@@ -129,29 +120,13 @@ body[data-active-tool="monthly-report"] .content__body {
 }
 
 .mr-button--danger {
-  border-color: #f2b8b5;
-  background: #fff5f4;
-  color: #b42318;
+  border-color: light-dark(#f2b8b5, #5b2626);
+  background: light-dark(#fff5f4, #2a1717);
+  color: light-dark(#b42318, #fca5a5);
 }
 
 .mr-button--danger:hover:not(:disabled) {
-  background: #ffe9e7;
-}
-
-@media (prefers-color-scheme: dark) {
-  .mr-button--primary {
-    color: #0b1220;
-  }
-
-  .mr-button--danger {
-    border-color: #5b2626;
-    background: #2a1717;
-    color: #fca5a5;
-  }
-
-  .mr-button--danger:hover:not(:disabled) {
-    background: #3a1d1d;
-  }
+  background: light-dark(#ffe9e7, #3a1d1d);
 }
 
 .mr-button:focus-visible,

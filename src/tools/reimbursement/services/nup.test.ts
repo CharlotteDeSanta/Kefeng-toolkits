@@ -5,6 +5,7 @@ import {
   INVOICE_GUTTER,
   INVOICE_MARGIN,
   appendInvoicesToPdf,
+  appendItinerariesToPdf,
   nupCellRect,
 } from "./nup";
 
@@ -60,6 +61,26 @@ async function invoiceWithPages(pages: number, pageCount: number): Promise<Invoi
   };
 }
 
+async function itineraryWithPages(
+  pages: number,
+  pageCount: number,
+): Promise<InvoiceItem> {
+  const pdf = await PDFDocument.create();
+  for (let index = 0; index < pageCount; index += 1) {
+    const page = pdf.addPage([300, 500]);
+    page.drawRectangle({ x: 10, y: 10, width: 40, height: 40 });
+  }
+  const bytes = await pdf.save();
+  return {
+    id: `itinerary-${pages}`,
+    name: `itinerary-${pages}.pdf`,
+    path: `C:/tmp/itinerary-${pages}.pdf`,
+    bytes,
+    pageCount,
+    size: bytes.byteLength,
+  };
+}
+
 describe("invoice sheet assembly", () => {
   it.each<[NupCount, number]>([
     [1, 3],
@@ -109,5 +130,40 @@ describe("invoice sheet assembly", () => {
     expect(output.getPageCount()).toBe(1);
     const saved = await output.save();
     expect(saved.byteLength).toBeGreaterThan(0);
+  });
+});
+
+describe("itinerary page assembly", () => {
+  it("gives every itinerary page its own A4 page", async () => {
+    const item = await itineraryWithPages(2, 2);
+    const output = await PDFDocument.create();
+    await appendItinerariesToPdf(output, [item]);
+
+    expect(output.getPageCount()).toBe(2);
+    for (const page of output.getPages()) {
+      expect(page.getWidth()).toBeCloseTo(A4_WIDTH);
+      expect(page.getHeight()).toBeCloseTo(A4_HEIGHT);
+    }
+
+    const bytes = await output.save();
+    const reloaded = await PDFDocument.load(bytes);
+    expect(reloaded.getPageCount()).toBe(2);
+  });
+
+  it("starts a new page after a partially filled invoice sheet", async () => {
+    const invoice = await invoiceWithPages(1, 1);
+    const itinerary = await itineraryWithPages(1, 1);
+    const output = await PDFDocument.create();
+    await appendInvoicesToPdf(output, [invoice], 2);
+    expect(output.getPageCount()).toBe(1);
+
+    await appendItinerariesToPdf(output, [itinerary]);
+    expect(output.getPageCount()).toBe(2);
+  });
+
+  it("adds no pages when there are no itineraries", async () => {
+    const output = await PDFDocument.create();
+    await appendItinerariesToPdf(output, []);
+    expect(output.getPageCount()).toBe(0);
   });
 });

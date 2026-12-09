@@ -4,6 +4,7 @@ import {
   type FormInstance,
   type FormType,
   type InvoiceItem,
+  type ItineraryItem,
   type NupCount,
   type SignatureImage,
 } from "./types";
@@ -18,7 +19,11 @@ import {
   computeTravelTotals,
 } from "./forms/calculations";
 import { formatCents } from "./forms/money";
-import { nupSheetCount, totalInvoicePages } from "./services/invoices";
+import {
+  nupSheetCount,
+  totalInvoicePages,
+  totalItineraryPages,
+} from "./services/invoices";
 import "./styles.css";
 
 export type StatusLevel = "info" | "success" | "error" | "warning";
@@ -28,6 +33,7 @@ export interface ReimbursementViewState {
   activeInstanceId: string | null;
   nup: NupCount;
   invoices: readonly InvoiceItem[];
+  itineraries: readonly ItineraryItem[];
   signature: SignatureImage | null;
 }
 
@@ -44,10 +50,13 @@ export interface ReimbursementViewHandlers {
     value: string,
   ): void;
   onImportInvoices(): void;
+  onImportItineraries(): void;
   onChooseSignature(): void;
   onClearSignature(): void;
   onRemoveInvoice(id: string): void;
   onMoveInvoice(id: string, direction: -1 | 1): void;
+  onRemoveItinerary(id: string): void;
+  onMoveItinerary(id: string, direction: -1 | 1): void;
   onNupChange(nup: NupCount): void;
   onExport(): void;
   onReveal(path: string): void;
@@ -222,6 +231,8 @@ export function createReimbursementView(
   const invoiceHeader = element("div", "rb-invoices__header");
   const importButton = button("导入发票 PDF");
   importButton.dataset.role = "import";
+  const itineraryButton = button("打车行程单 PDF");
+  itineraryButton.dataset.role = "import-itinerary";
   const nupLabel = element("label", "rb-inline-field");
   nupLabel.append(element("span", undefined, "每页发票"));
   const nupSelect = element("select", "rb-select rb-select--small");
@@ -234,11 +245,17 @@ export function createReimbursementView(
   nupLabel.append(nupSelect);
   const invoiceSummary = element("span", "rb-invoice-summary");
   invoiceSummary.dataset.role = "invoice-summary";
-  invoiceHeader.append(importButton, nupLabel, invoiceSummary);
+  invoiceHeader.append(importButton, itineraryButton, nupLabel, invoiceSummary);
 
   const invoiceList = element("div", "rb-invoices__list");
   invoiceList.dataset.role = "invoice-list";
-  invoicePanel.append(invoiceHeader, invoiceList);
+  const itinerarySummary = element("div", "rb-invoices__section-title");
+  itinerarySummary.dataset.role = "itinerary-summary";
+  const itineraryList = element("div", "rb-invoices__list");
+  itineraryList.dataset.role = "itinerary-list";
+  const itinerarySection = element("div", "rb-invoices__section");
+  itinerarySection.append(itinerarySummary, itineraryList);
+  invoicePanel.append(invoiceHeader, invoiceList, itinerarySection);
 
   const status = element("div", "rb-status");
   status.dataset.role = "status";
@@ -269,6 +286,7 @@ export function createReimbursementView(
   exportButton.addEventListener("click", () => handlers.onExport(), { signal });
 
   importButton.addEventListener("click", () => handlers.onImportInvoices(), { signal });
+  itineraryButton.addEventListener("click", () => handlers.onImportItineraries(), { signal });
   nupSelect.addEventListener("change", () => {
     const value = Number(nupSelect.value);
     if (value === 1 || value === 2 || value === 4) {
@@ -276,23 +294,41 @@ export function createReimbursementView(
     }
   }, { signal });
 
-  invoiceList.addEventListener("click", (event) => {
+  invoicePanel.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
-    const actionButton = target.closest<HTMLButtonElement>("[data-invoice-action]");
-    const id = actionButton?.dataset.invoiceId;
-    if (!actionButton || !id) return;
+    const actionButton = target.closest<HTMLButtonElement>(
+      "[data-attachment-action]",
+    );
+    const id = actionButton?.dataset.attachmentId;
+    const kind = actionButton?.dataset.attachmentKind;
+    if (!actionButton || !id || !kind) return;
 
-    switch (actionButton.dataset.invoiceAction) {
-      case "remove":
-        handlers.onRemoveInvoice(id);
-        break;
-      case "up":
-        handlers.onMoveInvoice(id, -1);
-        break;
-      case "down":
-        handlers.onMoveInvoice(id, 1);
-        break;
+    const action = actionButton.dataset.attachmentAction;
+    if (kind === "invoice") {
+      switch (action) {
+        case "remove":
+          handlers.onRemoveInvoice(id);
+          break;
+        case "up":
+          handlers.onMoveInvoice(id, -1);
+          break;
+        case "down":
+          handlers.onMoveInvoice(id, 1);
+          break;
+      }
+    } else if (kind === "itinerary") {
+      switch (action) {
+        case "remove":
+          handlers.onRemoveItinerary(id);
+          break;
+        case "up":
+          handlers.onMoveItinerary(id, -1);
+          break;
+        case "down":
+          handlers.onMoveItinerary(id, 1);
+          break;
+      }
     }
   }, { signal });
 
@@ -334,7 +370,10 @@ export function createReimbursementView(
     moveLeftButton.disabled = !hasActive || busy;
     moveRightButton.disabled = !hasActive || busy;
     exportButton.disabled =
-      busy || (state.instances.length === 0 && state.invoices.length === 0);
+      busy ||
+      (state.instances.length === 0 &&
+        state.invoices.length === 0 &&
+        state.itineraries.length === 0);
   }
 
   function fieldRow(
@@ -594,7 +633,7 @@ export function createReimbursementView(
       element(
         "p",
         "rb-signature__hint",
-        "支持 JPG/PNG，仅保存在本机；导出时放入模板的报销人签名格。",
+        "支持 JPG/PNG，仅保存在本机；导出时放入模板预设的报销人签名格（报销单为两处）。",
       ),
     );
     return wrapper;
@@ -738,6 +777,43 @@ export function createReimbursementView(
     }
   }
 
+  function attachmentRow(
+    item: InvoiceItem,
+    index: number,
+    count: number,
+    kind: "invoice" | "itinerary",
+  ): HTMLElement {
+    const row = element("div", "rb-invoice");
+    const info = element("div", "rb-invoice__info");
+    info.append(
+      element("span", "rb-invoice__name", item.name),
+      element(
+        "span",
+        "rb-invoice__meta",
+        `${item.pageCount} 页 · ${(item.size / 1024).toFixed(1)} KB`,
+      ),
+    );
+    const actions = element("div", "rb-invoice__actions");
+    const up = button("↑", "rb-icon-button");
+    up.dataset.attachmentAction = "up";
+    up.dataset.attachmentId = item.id;
+    up.dataset.attachmentKind = kind;
+    up.disabled = index === 0 || busy;
+    const down = button("↓", "rb-icon-button");
+    down.dataset.attachmentAction = "down";
+    down.dataset.attachmentId = item.id;
+    down.dataset.attachmentKind = kind;
+    down.disabled = index === count - 1 || busy;
+    const remove = button("移除", "rb-icon-button rb-icon-button--danger");
+    remove.dataset.attachmentAction = "remove";
+    remove.dataset.attachmentId = item.id;
+    remove.dataset.attachmentKind = kind;
+    remove.disabled = busy;
+    actions.append(up, down, remove);
+    row.append(info, actions);
+    return row;
+  }
+
   function renderInvoices(state: ReimbursementViewState): void {
     nupSelect.value = String(state.nup);
     const pages = totalInvoicePages(state.invoices);
@@ -747,35 +823,22 @@ export function createReimbursementView(
         ? "尚未导入发票"
         : `${state.invoices.length} 个文件 / ${pages} 页，排版后 ${sheets} 页`;
 
-    invoiceList.replaceChildren();
-    state.invoices.forEach((invoice, index) => {
-      const row = element("div", "rb-invoice");
-      const info = element("div", "rb-invoice__info");
-      info.append(
-        element("span", "rb-invoice__name", invoice.name),
-        element(
-          "span",
-          "rb-invoice__meta",
-          `${invoice.pageCount} 页 · ${(invoice.size / 1024).toFixed(1)} KB`,
-        ),
-      );
-      const actions = element("div", "rb-invoice__actions");
-      const up = button("↑", "rb-icon-button");
-      up.dataset.invoiceAction = "up";
-      up.dataset.invoiceId = invoice.id;
-      up.disabled = index === 0 || busy;
-      const down = button("↓", "rb-icon-button");
-      down.dataset.invoiceAction = "down";
-      down.dataset.invoiceId = invoice.id;
-      down.disabled = index === state.invoices.length - 1 || busy;
-      const remove = button("移除", "rb-icon-button rb-icon-button--danger");
-      remove.dataset.invoiceAction = "remove";
-      remove.dataset.invoiceId = invoice.id;
-      remove.disabled = busy;
-      actions.append(up, down, remove);
-      row.append(info, actions);
-      invoiceList.append(row);
-    });
+    invoiceList.replaceChildren(
+      ...state.invoices.map((invoice, index) =>
+        attachmentRow(invoice, index, state.invoices.length, "invoice"),
+      ),
+    );
+
+    const itineraryPages = totalItineraryPages(state.itineraries);
+    itinerarySummary.textContent =
+      state.itineraries.length === 0
+        ? "打车行程单：尚未导入"
+        : `打车行程单：${state.itineraries.length} 个文件 / ${itineraryPages} 页（每页单独一张）`;
+    itineraryList.replaceChildren(
+      ...state.itineraries.map((itinerary, index) =>
+        attachmentRow(itinerary, index, state.itineraries.length, "itinerary"),
+      ),
+    );
   }
 
   function render(state: ReimbursementViewState): void {
@@ -787,7 +850,9 @@ export function createReimbursementView(
     renderInvoices(state);
     if (!busy) {
       exportButton.disabled =
-        state.instances.length === 0 && state.invoices.length === 0;
+        state.instances.length === 0 &&
+        state.invoices.length === 0 &&
+        state.itineraries.length === 0;
     }
   }
 
@@ -814,6 +879,7 @@ export function createReimbursementView(
       root.classList.toggle("is-busy", busy);
       exportButton.disabled = busy;
       importButton.disabled = busy;
+      itineraryButton.disabled = busy;
       nupSelect.disabled = busy;
       addButton.disabled = busy;
       duplicateButton.disabled = busy || !activeInstanceId;

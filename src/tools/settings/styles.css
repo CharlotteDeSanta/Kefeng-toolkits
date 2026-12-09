@@ -1,0 +1,139 @@
+/* 设置页：外观分组与主题三态选择。 */
+
+body[data-active-tool="settings"] .content__header {
+  padding: 24px 32px 16px;
+}
+
+body[data-active-tool="settings"] .content__body {
+  padding: 24px 32px 32px;
+}
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-section__title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.settings-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 20px;
+}
+
+.settings-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.settings-row__label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-row__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.theme-choice {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+}
+
+.theme-choice__option {
+  position: relative;
+  display: inline-flex;
+}
+
+.theme-choice__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-choice__label {
+  min-width: 78px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.theme-choice__option:hover .theme-choice__label {
+  color: var(--text);
+}
+
+.theme-choice__option input:checked + .theme-choice__label {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.theme-choice__option input:focus-visible + .theme-choice__label {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.settings-note {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: 12px;
+}
+
+.settings-status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.settings-status[data-level="error"] {
+  color: light-dark(#c42b1c, #f87171);
+}
+
+@media (max-width: 860px) {
+  .settings-row {
+    flex-wrap: wrap;
+  }
+}

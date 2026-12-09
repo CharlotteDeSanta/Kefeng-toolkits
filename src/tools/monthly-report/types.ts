@@ -73,6 +73,11 @@ export type LineRole =
   | "Meta"
   | "DetailHeader"
   | "Detail"
+  | "DailyDone"
+  | "DailyPlan"
+  | "WeekThis"
+  | "WeekNext"
+  | "WeeklyRow"
   | "Separator"
   | "SummaryTitle"
   | "SummaryValues"
@@ -82,7 +87,7 @@ export type LineRole =
 
 export interface ReportLine {
   role: LineRole;
-  /** 固定 8 列，不足补空串。 */
+  /** 按 columnCount 补齐，不足补空串。 */
   cells: string[];
   restDay?: boolean;
   mergeDownCols?: number[];

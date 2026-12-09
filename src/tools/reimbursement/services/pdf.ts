@@ -2,45 +2,48 @@ import type { PDFImage } from "pdf-lib";
 import type {
   FormInstance,
   InvoiceItem,
+  ItineraryItem,
   NupCount,
-  PdfFieldNode,
-  PdfImageField,
   SignatureImage,
 } from "../types";
-import { isPdfImageField } from "../types";
 import { hasSignatureField } from "../forms/approvals";
 import {
   buildPdfValues,
   collectValueStrings,
 } from "../forms/pdf-values";
 import { embedReimbursementFonts } from "./fonts";
-import { appendInvoicesToPdf } from "./nup";
+import { appendInvoicesToPdf, appendItinerariesToPdf } from "./nup";
 import { drawPdfFields, drawSignatureImage } from "./pdf-renderer";
 import { decodeSignature } from "./signature";
+import { signatureFieldsOf } from "./signature-fields";
 import { loadTemplate } from "./templates";
 
 export interface BuildReimbursementPdfOptions {
   instances: readonly FormInstance[];
   invoices: readonly InvoiceItem[];
+  itineraries?: readonly ItineraryItem[];
   nup: NupCount;
   signature?: SignatureImage | null;
   onProgress?: (message: string) => void;
 }
 
-function signatureFieldOf(fields: PdfFieldNode): PdfImageField | null {
-  if (typeof fields !== "object" || fields === null || Array.isArray(fields)) {
-    return null;
-  }
-  const candidate = (fields as unknown as Record<string, PdfFieldNode>).signature;
-  return isPdfImageField(candidate) ? candidate : null;
-}
-
 export async function buildReimbursementPdf(
   options: BuildReimbursementPdfOptions,
 ): Promise<Uint8Array> {
-  const { instances, invoices, nup, signature, onProgress } = options;
-  if (instances.length === 0 && invoices.length === 0) {
-    throw new Error("没有可导出的报销单或发票");
+  const {
+    instances,
+    invoices,
+    itineraries = [],
+    nup,
+    signature,
+    onProgress,
+  } = options;
+  if (
+    instances.length === 0 &&
+    invoices.length === 0 &&
+    itineraries.length === 0
+  ) {
+    throw new Error("没有可导出的报销单、发票或行程单");
   }
 
   const { PDFDocument } = await import("pdf-lib");
@@ -84,13 +87,15 @@ export async function buildReimbursementPdf(
     if (fonts) {
       drawPdfFields(page, meta.fields, valuesList[index], fonts);
     }
-    const signatureField = signatureFieldOf(meta.fields);
-    if (signatureImage && signatureField) {
-      drawSignatureImage(page, signatureField, signatureImage);
+    if (signatureImage) {
+      for (const signatureField of signatureFieldsOf(meta.fields)) {
+        drawSignatureImage(page, signatureField, signatureImage);
+      }
     }
   }
 
   await appendInvoicesToPdf(output, invoices, nup, onProgress);
+  await appendItinerariesToPdf(output, itineraries, onProgress);
   onProgress?.("正在写入 PDF…");
 
   return output.save({ useObjectStreams: true });

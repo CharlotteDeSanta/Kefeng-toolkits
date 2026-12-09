@@ -10,9 +10,9 @@ body[data-active-tool="reimbursement"] .content__body {
 }
 
 .reimbursement {
-  --rb-danger: #c42b1c;
-  --rb-success: #15803d;
-  --rb-warning: #a16207;
+  --rb-danger: light-dark(#c42b1c, #f87171);
+  --rb-success: light-dark(#15803d, #4ade80);
+  --rb-warning: light-dark(#a16207, #fbbf24);
 
   display: flex;
   flex: 1;
@@ -21,14 +21,6 @@ body[data-active-tool="reimbursement"] .content__body {
   min-width: 0;
   min-height: 0;
   width: 100%;
-}
-
-@media (prefers-color-scheme: dark) {
-  .reimbursement {
-    --rb-danger: #f87171;
-    --rb-success: #4ade80;
-    --rb-warning: #fbbf24;
-  }
 }
 
 /* ---------- 工具栏 ---------- */
@@ -149,7 +141,7 @@ body[data-active-tool="reimbursement"] .content__body {
 .rb-button--primary {
   border-color: transparent;
   background: var(--accent);
-  color: #ffffff;
+  color: light-dark(#ffffff, #0b1220);
 }
 
 .rb-button--primary:hover:not(:disabled) {
@@ -158,29 +150,13 @@ body[data-active-tool="reimbursement"] .content__body {
 }
 
 .rb-button--danger {
-  border-color: #f2b8b5;
-  background: #fff5f4;
-  color: #b42318;
+  border-color: light-dark(#f2b8b5, #5b2626);
+  background: light-dark(#fff5f4, #2a1717);
+  color: light-dark(#b42318, #fca5a5);
 }
 
 .rb-button--danger:hover:not(:disabled) {
-  background: #ffe9e7;
-}
-
-@media (prefers-color-scheme: dark) {
-  .rb-button--primary {
-    color: #0b1220;
-  }
-
-  .rb-button--danger {
-    border-color: #5b2626;
-    background: #2a1717;
-    color: #fca5a5;
-  }
-
-  .rb-button--danger:hover:not(:disabled) {
-    background: #3a1d1d;
-  }
+  background: light-dark(#ffe9e7, #3a1d1d);
 }
 
 .rb-button:focus-visible,
@@ -440,9 +416,9 @@ body[data-active-tool="reimbursement"] .content__body {
   flex: none;
   flex-direction: column;
   gap: 6px;
-  max-height: 170px;
+  max-height: 300px;
   padding: 8px 10px;
-  overflow: hidden;
+  overflow: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
@@ -474,7 +450,20 @@ body[data-active-tool="reimbursement"] .content__body {
   flex-direction: column;
   gap: 4px;
   min-height: 0;
-  overflow: auto;
+  overflow: visible;
+}
+
+.rb-invoices__section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.rb-invoices__section-title {
+  color: var(--text-muted);
+  font-size: 12px;
 }
 
 .rb-invoice {

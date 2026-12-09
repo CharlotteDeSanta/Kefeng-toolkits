@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import fieldsMeta from "../assets/templates/fields.json";
+import type { PdfFieldsMeta } from "../types";
+import { signatureFieldsOf } from "../services/signature-fields";
 import { toChineseUppercase } from "./chinese-uppercase";
 import {
   centsToDigits,
@@ -318,7 +321,7 @@ describe("draft normalization", () => {
 });
 
 describe("approval field configuration", () => {
-  it("uses signature images instead of reimburser text on travel, summary, and private-car", () => {
+  it("uses signature images instead of reimburser text on every form", () => {
     expect(APPROVAL_TEXT_FIELDS.travel.map((field) => field.key)).toEqual([
       "reviewer",
       "cashier",
@@ -330,18 +333,26 @@ describe("approval field configuration", () => {
       "cashier",
       "supervisor",
     ]);
-    expect(APPROVAL_TEXT_FIELDS.general.map((field) => field.key)).toContain(
-      "reimburser",
-    );
-    expect(APPROVAL_TEXT_FIELDS["private-car"].map((field) => field.key)).toEqual([
+    expect(APPROVAL_TEXT_FIELDS.general.map((field) => field.key)).toEqual([
+      "supervisor",
       "reviewer",
       "cashier",
     ]);
+    expect(
+      APPROVAL_TEXT_FIELDS["private-car"].map((field) => field.key),
+    ).toEqual(["reviewer", "cashier"]);
     expect([...SIGNATURE_FORM_TYPES]).toEqual([
       "travel",
       "general",
       "summary",
       "private-car",
     ]);
+  });
+
+  it("places two signature images on the general form", () => {
+    const general = (fieldsMeta as unknown as PdfFieldsMeta).general;
+    expect(
+      signatureFieldsOf(general.fields).map((field) => field.address),
+    ).toEqual(["S26", "R27:S27"]);
   });
 });

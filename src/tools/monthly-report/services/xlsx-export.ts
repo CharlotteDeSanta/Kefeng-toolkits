@@ -111,6 +111,38 @@ function applyStyle(sheet: Worksheet, rowNumber: number, line: ReportLine): void
       }
       break;
 
+    case "DailyDone":
+    case "DailyPlan":
+      for (let column = 1; column <= columnCount; column += 1) {
+        setBorder(sheet.getCell(rowNumber, column));
+      }
+      setCenter(sheet.getCell(rowNumber, 1));
+      setWrap(sheet.getCell(rowNumber, 3));
+      if (line.restDay) {
+        setFill(sheet.getCell(rowNumber, 1), REST_DAY_FILL);
+      }
+      break;
+
+    case "WeeklyRow":
+      for (let column = 1; column <= columnCount; column += 1) {
+        setBorder(sheet.getCell(rowNumber, column));
+      }
+      setWrap(sheet.getCell(rowNumber, 3));
+      break;
+
+    case "WeekThis":
+    case "WeekNext": {
+      for (let column = 1; column <= columnCount; column += 1) {
+        setBorder(sheet.getCell(rowNumber, column));
+      }
+      const label = sheet.getCell(rowNumber, 1);
+      label.font = { ...label.font, bold: true };
+      setFill(label, HEADER_FILL);
+      setCenter(label);
+      setWrap(sheet.getCell(rowNumber, 3));
+      break;
+    }
+
     case "SummaryTitle":
     case "SummaryValues":
     case "LocationTitle":
@@ -125,46 +157,89 @@ function applyStyle(sheet: Worksheet, rowNumber: number, line: ReportLine): void
   }
 }
 
-function renderLine(sheet: Worksheet, rowNumber: number, line: ReportLine): void {
+interface MergeInstruction {
+  row: number;
+  columns: readonly number[];
+  count: number;
+  columnCount: number;
+}
+
+function renderLine(
+  sheet: Worksheet,
+  rowNumber: number,
+  line: ReportLine,
+): MergeInstruction | null {
   const columnCount = Math.min(line.cells.length, line.columnCount);
   for (let column = 1; column <= columnCount; column += 1) {
-    const cell = sheet.getCell(rowNumber, column);
-    writeCell(cell, line.cells[column - 1], getNumberFormat(line.role, column));
+    writeCell(
+      sheet.getCell(rowNumber, column),
+      line.cells[column - 1],
+      getNumberFormat(line.role, column),
+    );
   }
 
   applyStyle(sheet, rowNumber, line);
 
   if (
-    line.mergeDownCols &&
-    line.mergeDownCols.length > 0 &&
-    (line.mergeDownCount ?? 1) > 1
+    !line.mergeDownCols ||
+    line.mergeDownCols.length === 0 ||
+    (line.mergeDownCount ?? 1) <= 1
   ) {
-    for (const column of line.mergeDownCols) {
-      if (column >= 1 && column <= line.columnCount) {
-        sheet.mergeCells(
-          rowNumber,
-          column,
-          rowNumber + (line.mergeDownCount ?? 1) - 1,
-          column,
-        );
-      }
-    }
+    return null;
   }
+
+  return {
+    row: rowNumber,
+    columns: line.mergeDownCols,
+    count: line.mergeDownCount ?? 1,
+    columnCount: line.columnCount,
+  };
 }
 
-export async function buildMonthlyWorkbookBytes(
+export interface ReportWorkbookOptions {
+  /** 每个工作表的列宽；默认与月报一致。 */
+  columnWidths?: readonly number[];
+  /** 冻结行数；默认冻结前 3 行。 */
+  freezeRows?: number;
+}
+
+/**
+ * 把报表行序列写成 XLSX。日报/周报需要向下合并单元格，
+ * 而合并必须在所有行写入完成后统一执行，避免后续空行写入已合并区域。
+ */
+export async function buildReportWorkbookBytes(
   lines: readonly ReportLine[],
+  options: ReportWorkbookOptions = {},
 ): Promise<Uint8Array> {
   const ExcelJS = await loadExcelJS();
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("报表");
+  const widths = options.columnWidths ?? COLUMN_WIDTHS;
 
-  sheet.columns = COLUMN_WIDTHS.map((width) => ({ width }));
-  sheet.views = [{ state: "frozen", ySplit: 3 }];
+  sheet.columns = widths.map((width) => ({ width }));
+  sheet.views = [{ state: "frozen", ySplit: options.freezeRows ?? 3 }];
 
+  const merges: MergeInstruction[] = [];
   lines.forEach((line, index) => {
-    renderLine(sheet, index + 1, line);
+    const merge = renderLine(sheet, index + 1, line);
+    if (merge) {
+      merges.push(merge);
+    }
   });
+
+  for (const merge of merges) {
+    for (const column of merge.columns) {
+      if (column < 1 || column > merge.columnCount) {
+        continue;
+      }
+      sheet.mergeCells(
+        merge.row,
+        column,
+        merge.row + merge.count - 1,
+        column,
+      );
+    }
+  }
 
   const raw: unknown = await workbook.xlsx.writeBuffer();
   if (raw instanceof Uint8Array) {
@@ -174,4 +249,11 @@ export async function buildMonthlyWorkbookBytes(
     return new Uint8Array(raw);
   }
   throw new Error("ExcelJS 返回了无法识别的缓冲区类型");
+}
+
+/** 月报导出入口：保持既有列宽与冻结行数。 */
+export function buildMonthlyWorkbookBytes(
+  lines: readonly ReportLine[],
+): Promise<Uint8Array> {
+  return buildReportWorkbookBytes(lines);
 }

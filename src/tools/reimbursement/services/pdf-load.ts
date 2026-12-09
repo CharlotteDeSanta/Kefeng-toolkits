@@ -74,10 +74,10 @@ function findMissingContentsRef(
 }
 
 /**
- * Loads an invoice PDF, repairing the "commented-out object header" defect
- * produced by some tax-invoice generators before `pdf-lib` trips over it.
+ * 加载 PDF，并在 pdf-lib 解析失败前修复“对象头被注释吞掉”的缺陷。
+ * 该缺陷常见于 ULC 开票软件导出的发票，同样适用于其他来源的 PDF。
  */
-export async function loadInvoicePdf(
+export async function loadPdfDocument(
   bytes: Uint8Array,
   pdfLib: PdfLibModule,
 ): Promise<PDFDocument> {

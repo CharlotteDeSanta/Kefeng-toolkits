@@ -1,6 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { initSidebarStatus } from "./sidebar-status";
+import { initTheme } from "./theme";
 import { DEFAULT_TOOL_ID, tools, type Tool, type ToolHandle } from "./tools";
 
 function requireElement<T extends Element>(selector: string): T {
@@ -194,6 +195,7 @@ function setupTitlebar(): void {
   }
 }
 
+initTheme();
 initSidebarStatus();
 setupTitlebar();
 renderNav();

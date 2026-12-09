@@ -163,6 +163,9 @@ export interface InvoiceItem {
   size: number;
 }
 
+/** 打车行程单 PDF：与发票一样按文件保存在内存中。 */
+export type ItineraryItem = InvoiceItem;
+
 export type SignatureMime = "image/png" | "image/jpeg";
 
 /** 个人电子签名：以 data URL 保存在本机，不随草稿或导出文件上传。 */

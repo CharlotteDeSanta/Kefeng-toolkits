@@ -7,8 +7,7 @@ export interface ApprovalFieldDef {
 
 /**
  * 各模板签批栏中需要“打印姓名”的字段。
- * 差旅/汇总的“报销人”格改为签章图片，因此这里不包含 reimburser。
- * 私车公用报销单仍保留“报销人”姓名栏。
+ * 四类模板的“报销人”格均改为签名图片，因此这里不包含 reimburser。
  */
 export const APPROVAL_TEXT_FIELDS: Record<FormType, readonly ApprovalFieldDef[]> = {
   travel: [
@@ -20,7 +19,6 @@ export const APPROVAL_TEXT_FIELDS: Record<FormType, readonly ApprovalFieldDef[]>
     { key: "supervisor", label: "主管" },
     { key: "reviewer", label: "复核" },
     { key: "cashier", label: "出纳" },
-    { key: "reimburser", label: "报销人" },
   ],
   summary: [
     { key: "reviewer", label: "复核" },

@@ -1,0 +1,42 @@
+/* 日报工具页：复用月报的 mr-* 控件样式，只补表格与页面布局。 */
+
+body[data-active-tool="daily-report"] .content__header {
+  padding: 16px 24px 12px;
+}
+
+body[data-active-tool="daily-report"] .content__body {
+  display: flex;
+  min-width: 0;
+  padding: 14px 20px 12px;
+  overflow: hidden;
+}
+
+.daily-report {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.daily-grid {
+  min-width: 1120px;
+}
+
+.daily-grid col.mr-col-date {
+  width: 100px;
+}
+
+.daily-grid col.mr-col-weekday {
+  width: 56px;
+}
+
+.daily-grid col.dr-col-text {
+  width: auto;
+}
+
+.daily-grid col.dr-col-person {
+  width: 140px;
+}

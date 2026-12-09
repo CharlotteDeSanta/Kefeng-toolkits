@@ -19,17 +19,25 @@ function requireTauri(): void {
   }
 }
 
-export async function pickInvoicePaths(): Promise<string[]> {
+export async function pickPdfPaths(filterName: string): Promise<string[]> {
   requireTauri();
   const selected = await open({
     multiple: true,
     directory: false,
-    filters: [{ name: "PDF 发票", extensions: ["pdf"] }],
+    filters: [{ name: filterName, extensions: ["pdf"] }],
   });
   if (selected === null) {
     return [];
   }
   return Array.isArray(selected) ? selected : [selected];
+}
+
+export function pickInvoicePaths(): Promise<string[]> {
+  return pickPdfPaths("PDF 发票");
+}
+
+export function pickItineraryPaths(): Promise<string[]> {
+  return pickPdfPaths("PDF 打车行程单");
 }
 
 export async function readPdfFile(path: string): Promise<Uint8Array> {

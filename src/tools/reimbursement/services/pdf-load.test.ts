@@ -3,7 +3,7 @@ import * as pdfLib from "pdf-lib";
 import { PDFDocument } from "pdf-lib";
 import type { InvoiceItem } from "../types";
 import { appendInvoicesToPdf } from "./nup";
-import { loadInvoicePdf, repairSwallowedObjectHeader } from "./pdf-load";
+import { loadPdfDocument, repairSwallowedObjectHeader } from "./pdf-load";
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -68,9 +68,9 @@ describe("repairSwallowedObjectHeader", () => {
   });
 });
 
-describe("loadInvoicePdf", () => {
+describe("loadPdfDocument", () => {
   it("recovers a page whose contents object was swallowed by a comment", async () => {
-    const document = await loadInvoicePdf(swallowedHeaderPdf(), pdfLib);
+    const document = await loadPdfDocument(swallowedHeaderPdf(), pdfLib);
     const [page] = document.getPages();
 
     expect(page).toBeDefined();
@@ -82,7 +82,7 @@ describe("loadInvoicePdf", () => {
     const page = pdf.addPage([300, 500]);
     page.drawRectangle({ x: 10, y: 10, width: 40, height: 40 });
 
-    const document = await loadInvoicePdf(await pdf.save(), pdfLib);
+    const document = await loadPdfDocument(await pdf.save(), pdfLib);
 
     expect(document.getPages()[0].node.Contents()).toBeDefined();
   });

@@ -95,7 +95,6 @@ function approvalValues(approvals: ApprovalInfo): Record<string, string> {
     finance: approvals.finance.trim(),
     cashier: approvals.cashier.trim(),
     supervisor: approvals.supervisor.trim(),
-    reimburser: approvals.reimburser.trim(),
   };
 }
 

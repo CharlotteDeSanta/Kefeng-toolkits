@@ -13,7 +13,7 @@ import {
   savePdfFile,
   revealExport,
 } from "./services/files";
-import { importInvoices } from "./services/invoices";
+import { importInvoices, importItineraries } from "./services/invoices";
 import { buildReimbursementPdf } from "./services/pdf";
 import { prepareSignatureImage } from "./services/signature";
 import { ReimbursementStorage } from "./services/storage";
@@ -27,6 +27,7 @@ import {
   type FormInstance,
   type FormType,
   type InvoiceItem,
+  type ItineraryItem,
   type NupCount,
   type ReimbursementDraft,
   type SignatureImage,
@@ -91,6 +92,7 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
   let activeInstanceId: string | null = null;
   let nup: NupCount = 2;
   let invoices: InvoiceItem[] = [];
+  let itineraries: ItineraryItem[] = [];
   let signature: SignatureImage | null = null;
   let busy = false;
   let saveTimer: number | null = null;
@@ -120,6 +122,7 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
     activeInstanceId,
     nup,
     invoices,
+    itineraries,
     signature,
   });
 
@@ -195,7 +198,10 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
       }
     },
     onImportInvoices: () => {
-      void importInvoiceFiles();
+      void importPdfFiles("invoice");
+    },
+    onImportItineraries: () => {
+      void importPdfFiles("itinerary");
     },
     onChooseSignature: () => {
       void chooseSignature();
@@ -215,6 +221,20 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
       if (index < 0 || target < 0 || target >= invoices.length) return;
       const [item] = invoices.splice(index, 1);
       invoices.splice(target, 0, item);
+      view.render(state());
+    },
+    onRemoveItinerary: (id) => {
+      if (busy) return;
+      itineraries = itineraries.filter((itinerary) => itinerary.id !== id);
+      view.render(state());
+    },
+    onMoveItinerary: (id, direction) => {
+      if (busy) return;
+      const index = itineraries.findIndex((itinerary) => itinerary.id === id);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= itineraries.length) return;
+      const [item] = itineraries.splice(index, 1);
+      itineraries.splice(target, 0, item);
       view.render(state());
     },
     onNupChange: (value) => {
@@ -275,22 +295,29 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
     }
   }
 
-  async function importInvoiceFiles(): Promise<void> {
+  async function importPdfFiles(
+    kind: "invoice" | "itinerary",
+  ): Promise<void> {
     if (busy) return;
+    const label = kind === "invoice" ? "发票" : "行程单";
     try {
-      view.setStatus("正在读取发票…", "info");
-      const result = await importInvoices();
+      view.setStatus(`正在读取${label}…`, "info");
+      const result =
+        kind === "invoice"
+          ? await importInvoices()
+          : await importItineraries();
+      const target = kind === "invoice" ? invoices : itineraries;
       if (result.items.length > 0) {
-        invoices.push(...result.items);
+        target.push(...result.items);
         view.render(state());
       }
 
       if (result.errors.length > 0) {
         view.setStatus(result.errors.join("\n"), "error");
       } else if (result.items.length === 0) {
-        view.setStatus("未选择发票", "info");
+        view.setStatus(`未选择${label}`, "info");
       } else {
-        view.setStatus(`已导入 ${result.items.length} 个发票文件`, "success");
+        view.setStatus(`已导入 ${result.items.length} 个${label}文件`, "success");
       }
     } catch (error) {
       view.setStatus(
@@ -360,8 +387,12 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
       view.setStatus(errors.join("\n"), "error");
       return;
     }
-    if (instances.length === 0 && invoices.length === 0) {
-      view.setStatus("没有可导出的报销单或发票", "error");
+    if (
+      instances.length === 0 &&
+      invoices.length === 0 &&
+      itineraries.length === 0
+    ) {
+      view.setStatus("没有可导出的报销单、发票或行程单", "error");
       return;
     }
 
@@ -371,6 +402,7 @@ export function mountReimbursement(container: HTMLElement): ToolHandle {
       const bytes = await buildReimbursementPdf({
         instances,
         invoices,
+        itineraries,
         nup,
         signature,
         onProgress: (message) => view.setStatus(message, "info"),

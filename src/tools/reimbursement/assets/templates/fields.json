@@ -8641,28 +8641,28 @@
           "fontSize": 9.0,
           "align": "left",
           "wrap": false
+        }
+      },
+      "signature": [
+        {
+          "address": "S26",
+          "x": 440.0,
+          "y": 148.0,
+          "width": 57.71,
+          "height": 27.0,
+          "image": true,
+          "padding": 3
         },
-        "reimburser": {
+        {
           "address": "R27:S27",
           "x": 430.0,
           "y": 128.0,
           "width": 67.0,
           "height": 20.0,
-          "font": "Calibri",
-          "fontSize": 9.0,
-          "align": "left",
-          "wrap": false
+          "image": true,
+          "padding": 2
         }
-      },
-      "signature": {
-        "address": "S26",
-        "x": 440.0,
-        "y": 148.0,
-        "width": 57.71,
-        "height": 27.0,
-        "image": true,
-        "padding": 3
-      }
+      ]
     }
   },
   "summary": {

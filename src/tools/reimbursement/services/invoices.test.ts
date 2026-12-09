@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { InvoiceItem } from "../types";
-import { nupSheetCount, totalInvoicePages } from "./invoices";
+import {
+  nupSheetCount,
+  totalInvoicePages,
+  totalItineraryPages,
+} from "./invoices";
 
 function invoices(pageCounts: number[]): InvoiceItem[] {
   return pageCounts.map((pageCount, index) => ({
@@ -25,5 +29,11 @@ describe("invoice N-up counts", () => {
   it("returns zero for no invoices", () => {
     expect(totalInvoicePages([])).toBe(0);
     expect(nupSheetCount([], 2)).toBe(0);
+  });
+
+  it("counts itinerary pages independently from N-up sheets", () => {
+    const items = invoices([3, 2]);
+    expect(totalItineraryPages(items)).toBe(5);
+    expect(totalItineraryPages([])).toBe(0);
   });
 });

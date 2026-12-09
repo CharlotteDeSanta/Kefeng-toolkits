@@ -4,33 +4,26 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
     "PingFang SC", "Microsoft YaHei", sans-serif;
 
-  --bg: #ffffff;
-  --bg-subtle: #fafafa;
-  --sidebar-bg: #f4f4f5;
-  --border: #e4e4e7;
-  --text: #18181b;
-  --text-muted: #71717a;
-  --text-subtle: #a1a1aa;
-  --accent: #2563eb;
-  --accent-soft: rgba(37, 99, 235, 0.1);
-  --nav-hover: rgba(0, 0, 0, 0.045);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --bg: light-dark(#ffffff, #151517);
+  --bg-subtle: light-dark(#fafafa, #1a1a1d);
+  --sidebar-bg: light-dark(#f4f4f5, #111113);
+  --border: light-dark(#e4e4e7, #2a2a2e);
+  --text: light-dark(#18181b, #f4f4f5);
+  --text-muted: light-dark(#71717a, #a1a1aa);
+  --text-subtle: light-dark(#a1a1aa, #71717a);
+  --accent: light-dark(#2563eb, #60a5fa);
+  --accent-soft: light-dark(rgba(37, 99, 235, 0.1), rgba(96, 165, 250, 0.14));
+  --nav-hover: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.06));
+  --shadow-sm: 0 1px 2px light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.4));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151517;
-    --bg-subtle: #1a1a1d;
-    --sidebar-bg: #111113;
-    --border: #2a2a2e;
-    --text: #f4f4f5;
-    --text-muted: #a1a1aa;
-    --text-subtle: #71717a;
-    --accent: #60a5fa;
-    --accent-soft: rgba(96, 165, 250, 0.14);
-    --nav-hover: rgba(255, 255, 255, 0.06);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  }
+/* JS 会把解析后的主题写入 data-theme；没有 JS 时按系统深浅色工作。 */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -150,7 +143,7 @@ button {
 }
 
 .titlebar__button--close:hover {
-  background: #e81123;
+  background: light-dark(#e81123, #c42b1c);
   color: #ffffff;
 }
 
@@ -170,12 +163,6 @@ button {
 
 .titlebar__icon[hidden] {
   display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .titlebar__button--close:hover {
-    background: #c42b1c;
-  }
 }
 
 /* ---------- 应用布局 ---------- */
