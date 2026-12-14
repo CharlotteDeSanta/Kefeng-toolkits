@@ -34,6 +34,9 @@ html,
 body {
   height: 100%;
   margin: 0;
+  /* 只允许内容区内部滚动；禁止 WebView2 的页面级回弹与滚动链。 */
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -58,6 +61,7 @@ button {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 .titlebar {
@@ -275,6 +279,7 @@ button {
   gap: 2px;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sidebar__nav::-webkit-scrollbar {
@@ -373,6 +378,7 @@ button {
   min-height: 0;
   padding: 36px;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 /* ---------- 工具页占位 ---------- */
